@@ -1,16 +1,34 @@
 import os
 import json
 import base64
+import sys
 from pathlib import Path
+
+from dotenv import load_dotenv
 
 from prompts import EXTRACTION_PROMPT
 
-# 👉 Replace with your Claude API client import
 import anthropic
 
-client = anthropic.Anthropic(
-    api_key=os.getenv("claude_key")
+_PROJECT_ROOT = Path(__file__).resolve().parent
+load_dotenv(_PROJECT_ROOT / ".env")
+
+# Prefer Anthropic’s usual env name; support legacy names (see README).
+_api_key = (
+    os.getenv("ANTHROPIC_API_KEY")
+    or os.getenv("CLAUDE_API_KEY")
+    or os.getenv("claude_key")
 )
+if not _api_key:
+    print(
+        "Missing API key. Copy .env.example to .env and set ANTHROPIC_API_KEY, "
+        "or export ANTHROPIC_API_KEY / CLAUDE_API_KEY / claude_key in your shell. "
+        "See README.md.",
+        file=sys.stderr,
+    )
+    sys.exit(1)
+
+client = anthropic.Anthropic(api_key=_api_key)
 
 INPUT_DIR = "inputs"
 OUTPUT_FILE = "outputs/extracted.json"
@@ -50,7 +68,7 @@ def call_claude(pdf_files):
         })
 
     response = client.messages.create(
-        model="claude-3-5-sonnet-20241022",  # or latest available
+        model="claude-sonnet-4-6",
         max_tokens=2000,
         temperature=0,
         messages=[
