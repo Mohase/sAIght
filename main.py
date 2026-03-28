@@ -8,7 +8,7 @@ SpatialKit — Main Runner
 5. Renderer → house.scad (approximate 3D; metrics come from edge list).
 """
 
-from __future__ import annotations
+from __future__ import annotations #jdj
 
 import argparse
 import math
